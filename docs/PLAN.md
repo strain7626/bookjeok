@@ -85,6 +85,14 @@
 - (Claude 제안) 서버는 이미 설치된 **Python(FastAPI) + SQLite** → 새 런타임/DB 서버 설치 불필요, 마인크래프트와 자원 경쟁 적음.
 - **도메인 없이 진행**: 개발은 `localhost`(https 없이도 위치 권한 동작). 배포는 OCI에 **`<IP>.sslip.io` + Caddy**(자동 HTTPS). 나중에 유료 도메인을 사면 Caddy 설정 한 줄만 교체.
 
+## API 실제 확인 결과 (2026-11-19, Task 0)
+- 전국 정보공개 도서관 **1,632곳** (`libSrch` numFound). 좌표·`closed` 문구 있음.
+- `srchBooks`: `response.docs[].doc` → `bookname, authors, publisher, publication_year, isbn13, bookImageURL`(빈 값 있음).
+- `bookExist`: `response.result.hasBook / loanAvailable` (`Y`/`N`). 오류는 `response.errCode / error`.
+- **호출이 느림**: 1회 약 2.3초, 16건 병렬도 약 14초 → 도서관마다 `bookExist`는 비현실적.
+- (Claude 판단, 변경) **소장 여부는 `libSrchByBook`(isbn + 시도코드)으로 지역 단위 한 번에** 받는다 (서울 293곳을 1회 2.4초). 목록에 없으면 X, 있으면 그 도서관만 `bookExist`로 O/시계 판정. 시도코드는 DB 구축 때 주소 앞부분으로 붙인다: 11 서울, 21 부산, 22 대구, 23 인천, 24 광주, 25 대전, 26 울산, 29 세종, 31 경기, 32 강원, 33 충북, 34 충남, 35 전북, 36 전남, 37 경북, 38 경남, 39 제주. 경계 누락 없음 (화면에 걸친 시도를 모두 조회).
+- `loanAvailable` 기준 시점, 일일 한도: 여전히 공식 문구 확인 못 함.
+
 ## 미확인 / 위험
 - **휴대폰 실기기 테스트**: `http://192.168.x.x:8000` 같은 LAN 주소는 위치 권한이 항상 실패함 → OCI 배포(https) 후 테스트하거나 https 터널 필요.
 - **HTTPS 필수**: 휴대폰 브라우저는 https가 아니면 위치(GPS) 권한을 주지 않음 → sslip.io + Caddy로 해결. OCI 방화벽(Security List + iptables)에서 80/443 포트 열어야 함.
