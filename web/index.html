@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>책 빌리러 가기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 1. 검색 -->
+  <main id="search" class="screen">
+    <form id="searchForm" class="search-card">
+      <h1>어떤 책을<br>빌리고 싶나요?</h1>
+      <label class="field">
+        <span class="sr-only">책 제목</span>
+        <input id="q" name="q" type="search" placeholder="책 제목" autocomplete="off" required>
+      </label>
+      <label class="slider">
+        <span>대출 가능한 도서관을 <output id="nOut">3</output>곳 찾을 때까지 지도를 넓혀요</span>
+        <input id="n" type="range" min="1" max="10" value="3">
+      </label>
+      <button class="primary" type="submit">책 검색</button>
+    </form>
+  </main>
+
+  <!-- 2. 판본 선택 -->
+  <main id="results" class="screen" hidden>
+    <header class="bar">
+      <button class="back" type="button" data-go="search" aria-label="검색으로 돌아가기">‹</button>
+      <h2 id="resultsTitle">빌릴 책을 골라 주세요</h2>
+    </header>
+    <p id="resultsEmpty" class="empty" hidden></p>
+    <ul id="bookList" class="book-list"></ul>
+  </main>
+
+  <!-- 3. 지도 -->
+  <main id="map" class="screen" hidden>
+    <div id="mapEl" aria-label="도서관 지도"></div>
+
+    <header class="map-top">
+      <button class="back" type="button" id="mapBack" aria-label="다른 책 고르기">‹</button>
+      <img id="chipCover" alt="">
+      <span id="chipTitle"></span>
+    </header>
+
+    <div id="toggles" role="group" aria-label="지도에 보일 도서관">
+      <button type="button" data-k="O" aria-pressed="true" title="대출 가능"><span class="stamp-icon O"></span><span class="t">대출 가능</span></button>
+      <button type="button" data-k="LOAN" aria-pressed="false" title="대출 중"><span class="stamp-icon LOAN"></span><span class="t">대출 중</span></button>
+      <button type="button" data-k="X" aria-pressed="false" title="소장 안 함"><span class="stamp-icon X"></span><span class="t">소장 안 함</span></button>
+      <hr>
+      <button type="button" data-k="ZZZ" aria-pressed="false" title="오늘 휴관"><span class="zzz-icon">z<sup>z</sup></span><span class="t">오늘 휴관</span></button>
+    </div>
+
+    <section id="sheet" aria-label="거리순 도서관 목록">
+      <button id="sheetHandle" type="button" aria-expanded="false" aria-controls="libList">
+        <span class="grip"></span>
+        <span id="sheetSummary">도서관을 찾는 중</span>
+      </button>
+      <ol id="libList"></ol>
+    </section>
+
+    <div id="locError" class="panel" hidden>
+      <p>내 위치를 알아야 가까운 도서관을 찾을 수 있어요. 브라우저에서 위치 권한을 허용한 뒤 다시 시도해 주세요.</p>
+      <button class="primary" type="button" data-go="results">다른 책 고르기</button>
+    </div>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <template id="libItem">
+    <li><img src="img/library.svg" alt=""><span class="name"></span><span class="km"></span></li>
+  </template>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
