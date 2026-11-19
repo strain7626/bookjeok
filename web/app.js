@@ -25,6 +25,8 @@ const state = {
 const $ = (s) => document.querySelector(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+document.querySelectorAll('#toggles .stamp-icon').forEach((s) => { s.innerHTML = ICONS[s.classList[1]]; });
+
 function show(id) {
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.id !== id; });
 }
@@ -142,13 +144,12 @@ async function startMap() {
 
   try {
     await loadKakao();
-  } catch (e) {
-    toast(e.message);
-    return;
-  }
-  try {
     state.me = await getPosition();
-  } catch {
+  } catch (e) {
+    if (id !== runId) return; // 이전 검색의 늦은 실패는 무시
+    $('#errMsg').textContent = e instanceof Error && e.message.startsWith('카카오')
+      ? e.message
+      : '내 위치를 알아야 가까운 도서관을 찾을 수 있어요. 브라우저에서 위치 권한을 허용한 뒤 다시 시도해 주세요.';
     $('#locError').hidden = false;
     return;
   }
@@ -296,8 +297,10 @@ document.querySelectorAll('#toggles button').forEach((btn) => {
 function applyToggles() {
   for (const lib of state.libs.values()) {
     const want = isVisible(lib, state.toggles);
-    if (want && (!lib.shown || lib.el.classList.contains('leave'))) appear(lib);
-    else if (!want) disappear(lib);
+    if (want) {
+      clearTimeout(lib.leaveTimer); // 곧 사라질 예정이던 마커도 유지
+      if (!lib.shown || lib.el.classList.contains('leave')) appear(lib);
+    } else disappear(lib);
   }
   renderList();
 }
@@ -309,19 +312,25 @@ const handle = $('#sheetHandle');
 function setSheet(open) {
   sheet.classList.toggle('open', open);
   handle.setAttribute('aria-expanded', String(open));
+  $('#libList').inert = !open;
 }
+setSheet(false);
 
+// 끌기는 pointerup에서, 탭·Enter·Space는 click에서. 끌고 난 직후의 click은 무시.
 let dragY = null;
-handle.addEventListener('pointerdown', (e) => { dragY = e.clientY; handle.setPointerCapture(e.pointerId); });
+let dragged = false;
+handle.addEventListener('pointerdown', (e) => { dragY = e.clientY; dragged = false; handle.setPointerCapture(e.pointerId); });
 handle.addEventListener('pointerup', (e) => {
   if (dragY === null) return;
   const dy = e.clientY - dragY;
   dragY = null;
-  if (dy < -40) setSheet(true);
-  else if (dy > 40) setSheet(false);
-  else setSheet(!sheet.classList.contains('open'));
+  if (Math.abs(dy) > 40) { dragged = true; setSheet(dy < 0); }
 });
 handle.addEventListener('pointercancel', () => { dragY = null; });
+handle.addEventListener('click', () => {
+  if (dragged) { dragged = false; return; }
+  setSheet(!sheet.classList.contains('open'));
+});
 
 function renderList() {
   const ol = $('#libList');
