@@ -71,7 +71,15 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <template id="libItem">
-    <li><a class="row"><img src="img/library.svg" alt=""><span class="name"></span><span class="km"></span></a></li>
+    <li>
+      <button type="button" class="row" aria-expanded="false"><img src="img/library.svg" alt=""><span class="name"></span><span class="km"></span></button>
+      <div class="detail" hidden>
+        <dl class="info"></dl>
+        <h3>인기 도서</h3>
+        <ol class="pop"></ol>
+        <a class="home" target="_blank" rel="noopener noreferrer">홈페이지 열기</a>
+      </div>
+    </li>
   </template>
 
   <script type="module" src="app.js"></script>

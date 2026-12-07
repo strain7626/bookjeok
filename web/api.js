@@ -16,6 +16,9 @@ export function librariesInBounds(b) {
   return getJson(`/api/libraries?${p}`);
 }
 
+export function popularBooks(libCode) {
+  return getJson(`/api/popular?libCode=${encodeURIComponent(libCode)}`);
+}
 export function bookStatus(isbn13, libCodes) {
   return getJson('/api/exist', {
     method: 'POST',

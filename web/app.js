@@ -20,7 +20,9 @@ const state = {
   libs: new Map(),
   toggles: { O: true, LOAN: false, X: false, ZZZ: false },
   me: null,
+  expanded: null, // 목록에서 펼친 도서관 libCode
 };
+const popular = new Map(); // libCode → 인기 도서 배열 | 'loading' | 'error'
 
 const $ = (s) => document.querySelector(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -343,12 +345,77 @@ function renderList() {
     li.dataset.lib = item.libCode;
     li.querySelector('.name').textContent = item.name;
     li.querySelector('.km').textContent = formatKm(item.km);
-    const url = safeUrl(item.homepage);
-    if (url) Object.assign(li.querySelector('.row'), { href: url, target: '_blank', rel: 'noopener noreferrer' });
+    li.querySelector('.row').addEventListener('click', () => toggleDetail(li, item));
+    if (item.libCode === state.expanded) showDetail(li, item);
     li.addEventListener('animationend', () => li.classList.remove('flash'));
     ol.append(li);
   }
   $('#sheetSummary').textContent = `대출 가능 ${openOCount([...state.libs.values()])}곳, 목록 ${ol.children.length}곳`;
+}
+
+function toggleDetail(li, item) {
+  const prev = $('#libList li.expanded');
+  if (prev) {
+    prev.classList.remove('expanded');
+    prev.querySelector('.row').setAttribute('aria-expanded', 'false');
+    prev.querySelector('.detail').hidden = true;
+  }
+  state.expanded = prev === li ? null : item.libCode;
+  if (state.expanded) showDetail(li, item);
+}
+
+function showDetail(li, item) {
+  li.classList.add('expanded');
+  li.querySelector('.row').setAttribute('aria-expanded', 'true');
+  const d = li.querySelector('.detail');
+  d.hidden = false;
+  const rows = [['주소', item.address], ['전화', item.tel], ['운영시간', item.operatingTime], ['휴관일', item.closedText],
+    ['보유 도서', item.bookCount != null ? `${item.bookCount.toLocaleString()}권` : '']];
+  d.querySelector('.info').replaceChildren(...rows.filter(([, v]) => v && v.trim() !== '-').flatMap(([k, v]) => {
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = k;
+    if (k === '전화') dd.append(Object.assign(document.createElement('a'), { href: `tel:${v.replace(/[^\d+]/g, '')}`, textContent: v }));
+    else dd.textContent = v;
+    return [dt, dd];
+  }));
+  const url = safeUrl(item.homepage);
+  const home = d.querySelector('.home');
+  home.hidden = !url;
+  if (url) home.href = url;
+  renderPopular(li, item.libCode);
+  if (!popular.has(item.libCode)) loadPopular(item.libCode);
+}
+
+async function loadPopular(code) {
+  popular.set(code, 'loading');
+  try {
+    popular.set(code, await api.popularBooks(code));
+  } catch {
+    popular.set(code, 'error');
+  }
+  const li = $('#libList').querySelector(`[data-lib="${CSS.escape(code)}"]`);
+  if (li && state.expanded === code) renderPopular(li, code); // 그 사이 다른 줄을 펼쳤으면 그리지 않음
+  if (popular.get(code) === 'error') popular.delete(code); // 다음에 펼치면 다시 시도
+}
+
+function renderPopular(li, code) {
+  const ol = li.querySelector('.pop');
+  const v = popular.get(code);
+  const msg = { loading: '불러오는 중…', error: '인기 도서를 불러오지 못했어요' }[v ?? 'loading']
+    ?? (v.length ? null : '인기 도서 기록이 없어요');
+  if (msg) {
+    ol.replaceChildren(Object.assign(document.createElement('li'), { className: 'msg', textContent: msg }));
+    return;
+  }
+  ol.replaceChildren(...v.map((b) => {
+    const el = document.createElement('li');
+    const img = Object.assign(document.createElement('img'), { src: b.cover || 'img/library.svg', alt: '', loading: 'lazy' });
+    const t = Object.assign(document.createElement('span'), { className: 't', textContent: `${b.rank}. ${b.title}` });
+    const a = Object.assign(document.createElement('span'), { className: 'a', textContent: b.author });
+    el.append(img, t, a);
+    return el;
+  }));
 }
 
 function openSheet(libCode) {
