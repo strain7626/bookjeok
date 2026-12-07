@@ -13,11 +13,14 @@ class NaruError(Exception):
 
 def call(endpoint: str, **params) -> dict:
     query = urllib.parse.urlencode({**params, "authKey": os.environ.get("NARU_KEY", ""), "format": "json"})
-    try:
-        with urllib.request.urlopen(f"{BASE}{endpoint}?{query}", timeout=10) as r:
-            data = json.loads(r.read().decode("utf-8"))
-    except (OSError, ValueError) as e:
-        raise NaruError(str(e)) from e
+    for attempt in range(2):  # 정보나루가 가끔 응답 없이 멈춰서, 오래 기다리기보다 한 번 다시 묻는다
+        try:
+            with urllib.request.urlopen(f"{BASE}{endpoint}?{query}", timeout=5) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            break
+        except (OSError, ValueError) as e:
+            if attempt:
+                raise NaruError(str(e)) from e
     resp = data.get("response") or {}
     if "error" in resp or "errCode" in resp:
         raise NaruError(resp.get("error") or resp.get("errCode"))

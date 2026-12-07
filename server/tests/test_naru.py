@@ -80,3 +80,16 @@ def test_all_libraries_pages_until_short_page(monkeypatch):
     monkeypatch.setattr(naru, "call", lambda ep, **p: fake(ep, **p))
     libs = naru.all_libraries()
     assert len(sizes) == 2 and len(libs) == sizes[0] + 5 and libs[0] == {"libCode": "1-0"}
+
+
+def test_call_retries_once_after_timeout(monkeypatch):
+    attempts = []
+
+    def flaky(url, timeout):
+        attempts.append(timeout)
+        if len(attempts) == 1:
+            raise TimeoutError("hang")
+        return FakeResp(b'{"response": {"docs": []}}')
+    monkeypatch.setattr(naru.urllib.request, "urlopen", flaky)
+    assert naru.call("srchBooks", title="x") == {"response": {"docs": []}}
+    assert len(attempts) == 2
