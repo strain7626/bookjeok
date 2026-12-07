@@ -18,6 +18,7 @@ RETRY = "잠시 후 다시 시도해 주세요"
 KST = timezone(timedelta(hours=9))  # 서버(OCI)가 UTC여도 '오늘 휴관'은 한국 날짜로
 HOLDERS_TTL = 3600
 holders_cache: dict[tuple[str, str], tuple[float, set[str]]] = {}
+popular_cache: dict[str, tuple[float, list]] = {}
 pool = ThreadPoolExecutor(16)  # 정보나루 1회 약 2초라 병렬로
 
 
@@ -57,6 +58,19 @@ def libraries(swLat: float, swLng: float, neLat: float, neLng: float):
     return [{"libCode": l["libCode"], "name": l["name"], "lat": l["lat"], "lng": l["lng"],
              "homepage": l["homepage"], "closedToday": is_closed(l["closedRules"], today),
              **{k: l[k] for k in ("address", "tel", "operatingTime", "bookCount", "closedText")}} for l in libs]
+
+
+@app.get("/api/popular")
+def popular(libCode: str = Query(min_length=1, max_length=20)):
+    hit = popular_cache.get(libCode)
+    if hit and time.time() - hit[0] < HOLDERS_TTL:
+        return hit[1]
+    try:
+        books = naru.popular_books(libCode)
+    except naru.NaruError:
+        raise HTTPException(503, RETRY)
+    popular_cache[libCode] = (time.time(), books)
+    return books
 
 
 class ExistReq(BaseModel):

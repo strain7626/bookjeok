@@ -95,3 +95,18 @@ def test_call_retries_once_after_timeout(monkeypatch):
     monkeypatch.setattr(naru.urllib.request, "urlopen", flaky)
     assert naru.call("srchBooks", title="x") == {"response": {"docs": []}}
     assert len(attempts) == 2
+
+
+def test_popular_books_maps_fields(monkeypatch):
+    calls = []
+    doc = {"no": 1, "ranking": "1", "bookname": "책 ", "authors": "저자", "publisher": "p", "isbn13": "9780000000001",
+           "bookImageURL": "http://img", "loan_count": "42"}
+    monkeypatch.setattr(naru, "call", lambda ep, **p: calls.append((ep, p)) or {"response": {"docs": [{"doc": doc}]}})
+    assert naru.popular_books("111314") == [
+        {"rank": 1, "title": "책", "author": "저자", "cover": "http://img", "loanCount": 42}]
+    assert calls == [("loanItemSrchByLib", {"libCode": "111314", "pageSize": 10})]
+
+
+def test_popular_books_empty(monkeypatch):
+    monkeypatch.setattr(naru, "call", lambda ep, **p: {"response": {"resultNum": 0}})
+    assert naru.popular_books("1") == []

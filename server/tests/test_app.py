@@ -33,6 +33,7 @@ def client(tmp_path, monkeypatch):
     conn.close()
     monkeypatch.setattr(app_mod, "DB_PATH", path)
     app_mod.holders_cache.clear()
+    app_mod.popular_cache.clear()
     db.exist_cache.clear()
     return TestClient(app_mod.app)
 
@@ -92,3 +93,14 @@ def test_exist_rejects_too_many(client):
 def test_config_returns_kakao_key(client, monkeypatch):
     monkeypatch.setenv("KAKAO_JS_KEY", "abc")
     assert client.get("/api/config").json() == {"kakaoKey": "abc"}
+
+
+def test_popular_cached_and_errors_not_cached(client, monkeypatch):
+    calls = []
+    monkeypatch.setattr(naru, "popular_books", raise_(naru.NaruError("x")))
+    assert client.get("/api/popular", params={"libCode": "1"}).status_code == 503
+    monkeypatch.setattr(naru, "popular_books", lambda lib: calls.append(lib) or [{"rank": 1}])
+    assert client.get("/api/popular", params={"libCode": "1"}).json() == [{"rank": 1}]
+    client.get("/api/popular", params={"libCode": "1"})
+    assert calls == ["1"]
+    assert client.get("/api/popular").status_code == 422

@@ -37,6 +37,13 @@ def search_books(title: str) -> list[dict]:
     return [b for b in books if b["isbn13"]]
 
 
+def popular_books(lib_code: str) -> list[dict]:
+    docs = call("loanItemSrchByLib", libCode=lib_code, pageSize=10)["response"].get("docs", [])
+    return [{"rank": int(d.get("ranking") or 0), "title": d.get("bookname", "").strip(), "author": d.get("authors", ""),
+             "cover": d.get("bookImageURL", ""), "loanCount": int(d.get("loan_count") or 0)}
+            for d in (x["doc"] for x in docs)]
+
+
 def book_status(lib_code: str, isbn13: str) -> str:
     res = call("bookExist", libCode=lib_code, isbn13=isbn13)["response"]["result"]
     if res.get("hasBook") != "Y":
