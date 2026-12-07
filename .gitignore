@@ -5,3 +5,4 @@ web/config.js
 .venv/
 __pycache__/
 server/*.db
+docs/*.pdf

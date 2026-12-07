@@ -55,7 +55,7 @@
 | 소장·대출 여부 | `bookExist` | libCode + isbn13 → `hasBook`, `loanAvailable` |
 
 - 인증키: 정보나루 회원가입 후 신청 필요.
-- 매뉴얼: [도서관정보나루_API매뉴얼_v20260620.pdf](./도서관정보나루_API매뉴얼_v20260620.pdf)
+- 매뉴얼(v20260620): 정보나루 사이트에서 내려받기 → https://www.data4library.kr/apiUtilization (저작권 문제로 저장소에는 넣지 않음)
 
 ## 데이터 방식 (결정)
 - `libSrchByBook` 은 지역코드(시도 필수, 시군구 선택)가 있어야 하고 **그 지역 도서관만** 반환 → 경계 근처 누락 문제. 사용 안 함.
