@@ -245,7 +245,7 @@ def test_cache_expires():
 - Produces (HTTP, 프론트가 사용):
   - `GET /api/config` → `{"kakaoKey": str}`
   - `GET /api/books?q=<str>` → `[{"isbn13","title","author","publisher","year","cover"}]`; `NaruError` → 503 `{"detail":"잠시 후 다시 시도해 주세요"}`
-  - `GET /api/libraries?swLat&swLng&neLat&neLng` → `[{"libCode","name","lat","lng","closedToday": bool}]` (`closedToday = is_closed(rules, date.today())`)
+  - `GET /api/libraries?swLat&swLng&neLat&neLng` → `[{"libCode","name","lat","lng","homepage","closedToday": bool}]` (`closedToday = is_closed(rules, date.today())`)
   - `POST /api/exist` body `{"isbn13": str, "libCodes": [str]}` → `{"<libCode>": "O"|"LOAN"|"X"}`. 캐시 히트는 그대로, 미스는 `ThreadPoolExecutor(max_workers=8)`로 `naru.book_status` 병렬 호출 후 캐시 저장(DB 쓰기는 메인 스레드). 실패한 도서관은 결과에서 **빠짐**. 요청한 미스가 1개 이상인데 전부 실패하면 503. `libCodes`는 최대 200개(초과 422).
   - `/` → `web/` 정적 파일 (`StaticFiles(directory="web", html=True)`), API 라우트 뒤에 마운트.
   - `.env`는 앱 시작 시 간단히 읽어 `os.environ`에 없으면 채운다(의존성 추가 없이 몇 줄).

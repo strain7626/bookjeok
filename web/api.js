@@ -66,6 +66,7 @@ function mockLibraries(b) {
         lat: c.lat + (r / 111) * Math.sin(a),
         lng: c.lng + (r / (111 * Math.cos((c.lat * Math.PI) / 180))) * Math.cos(a),
         closedToday: rnd() < 0.15,
+        homepage: i % 5 ? 'https://www.data4library.kr/' : '-', // 실제 값은 libSrch의 homepage, 없는 곳도 있음
         status: s < 0.35 ? 'O' : s < 0.7 ? 'LOAN' : 'X',
       });
     }

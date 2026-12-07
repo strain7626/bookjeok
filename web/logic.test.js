@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isVisible, zoomDone, listItems, distanceKm, formatKm, openOCount, MAX_RADIUS_KM, DEFAULT_N } from './logic.js';
+import { isVisible, zoomDone, listItems, distanceKm, formatKm, openOCount, safeUrl, MAX_RADIUS_KM, DEFAULT_N } from './logic.js';
 
 const T = { O: true, LOAN: false, X: false, ZZZ: false };
 
@@ -49,4 +49,14 @@ test('distanceKm Seoul City Hall to Gangnam ~ 9km', () => {
 test('formatKm', () => {
   assert.equal(formatKm(1.234), '1.2 km');
   assert.equal(formatKm(0.04), '0.0 km');
+});
+
+test('safeUrl allows only http(s) homepages', () => {
+  assert.equal(safeUrl('https://lib.example.kr/'), 'https://lib.example.kr/');
+  assert.equal(safeUrl('http://lib.example.kr'), 'http://lib.example.kr');
+  assert.equal(safeUrl(' www.lib.example.kr '), 'http://www.lib.example.kr');
+  assert.equal(safeUrl('javascript:alert(1)'), null);
+  assert.equal(safeUrl('-'), null);
+  assert.equal(safeUrl(''), null);
+  assert.equal(safeUrl(undefined), null);
 });

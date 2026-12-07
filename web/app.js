@@ -1,4 +1,4 @@
-import { DEFAULT_N, distanceKm, isVisible, listItems, openOCount, zoomDone, formatKm } from './logic.js';
+import { DEFAULT_N, distanceKm, isVisible, listItems, openOCount, zoomDone, formatKm, safeUrl } from './logic.js';
 import * as api from './api.js';
 
 // 카카오맵 level: 3 ≈ 반경 100m(휴대폰 화면 기준, 실제 화면 보고 조정), 12면 20km를 충분히 넘음
@@ -342,6 +342,8 @@ function renderList() {
     li.dataset.lib = item.libCode;
     li.querySelector('.name').textContent = item.name;
     li.querySelector('.km').textContent = formatKm(item.km);
+    const url = safeUrl(item.homepage);
+    if (url) Object.assign(li.querySelector('.row'), { href: url, target: '_blank', rel: 'noopener noreferrer' });
     li.addEventListener('animationend', () => li.classList.remove('flash'));
     ol.append(li);
   }

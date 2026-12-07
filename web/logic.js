@@ -32,3 +32,11 @@ export function zoomDone(libs, n, radiusKm) {
 export function formatKm(km) {
   return `${km.toFixed(1)} km`;
 }
+
+// 도서관 홈페이지는 외부 데이터라 http(s)만 링크로 쓴다 (javascript: 등 차단)
+export function safeUrl(u) {
+  const s = (u || '').trim();
+  if (/^https?:\/\/\S+$/i.test(s)) return s;
+  if (/^www\.\S+$/i.test(s)) return `http://${s}`;
+  return null;
+}
