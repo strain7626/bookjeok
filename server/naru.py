@@ -28,7 +28,7 @@ def call(endpoint: str, **params) -> dict:
 
 
 def search_books(title: str) -> list[dict]:
-    docs = call("srchBooks", title=title, pageSize=20)["response"].get("docs", [])
+    docs = call("srchBooks", keyword=title, pageSize=20)["response"].get("docs", [])
     books = [
         {"isbn13": d.get("isbn13", ""), "title": d.get("bookname", "").strip(), "author": d.get("authors", ""),
          "publisher": d.get("publisher", ""), "year": d.get("publication_year", ""), "cover": d.get("bookImageURL", "")}

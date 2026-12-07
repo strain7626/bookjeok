@@ -15,8 +15,10 @@ def load(name):
 
 
 def test_search_books_maps_fields(monkeypatch):
-    monkeypatch.setattr(naru, "call", lambda ep, **p: load("srchBooks.json"))
+    calls = []
+    monkeypatch.setattr(naru, "call", lambda ep, **p: calls.append(p) or load("srchBooks.json"))
     books = naru.search_books("채식주의자")
+    assert calls[0]["keyword"] == "채식주의자"  # keyword는 제목·저자를 함께 찾는다
     assert books[0] == {
         "isbn13": "9788936433598", "title": "채식주의자:한강 연작소설", "author": "한강",
         "publisher": "창비", "year": "2007",
