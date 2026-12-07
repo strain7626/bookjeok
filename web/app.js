@@ -98,12 +98,13 @@ let runId = 0;
 let idleHandler = null;
 
 function loadKakao() {
-  kakaoReady ??= import('./config.js')
-    .catch(() => ({ KAKAO_JS_KEY: '' }))
-    .then(({ KAKAO_JS_KEY }) => new Promise((resolve, reject) => {
-      if (!KAKAO_JS_KEY) return reject(new Error('카카오맵 키가 없어요. web/config.js를 확인해 주세요.'));
+  kakaoReady ??= fetch('/api/config')
+    .then((r) => r.json())
+    .catch(() => ({ kakaoKey: '' }))
+    .then(({ kakaoKey }) => new Promise((resolve, reject) => {
+      if (!kakaoKey) return reject(new Error('카카오맵 키가 없어요. 서버 환경변수 KAKAO_JS_KEY를 확인해 주세요.'));
       const s = document.createElement('script');
-      s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&autoload=false`;
+      s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(kakaoKey)}&autoload=false`;
       s.onload = () => window.kakao.maps.load(resolve);
       s.onerror = () => reject(new Error('카카오맵을 불러오지 못했어요. 키와 등록 도메인을 확인해 주세요.'));
       document.head.append(s);

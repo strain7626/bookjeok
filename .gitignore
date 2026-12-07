@@ -1,8 +1,6 @@
 .env
 node_modules/
 .superpowers/
-web/config.js
 .venv/
 __pycache__/
-server/*.db
 docs/*.pdf

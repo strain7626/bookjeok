@@ -1,0 +1,7 @@
+.venv
+.env
+.superpowers
+__pycache__
+docs
+deploy
+server/tests

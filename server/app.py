@@ -33,6 +33,11 @@ load_env()
 app = FastAPI()
 
 
+@app.get("/api/config")
+def config():
+    return {"kakaoKey": os.environ.get("KAKAO_JS_KEY", "")}  # 카카오 JS 키는 원래 공개용(도메인 제한)
+
+
 @app.get("/api/books")
 def books(q: str = Query(min_length=1, max_length=100)):
     try:
@@ -44,7 +49,7 @@ def books(q: str = Query(min_length=1, max_length=100)):
 @app.get("/api/libraries")
 def libraries(swLat: float, swLng: float, neLat: float, neLng: float):
     today = datetime.now(KST).date()
-    conn = db.connect(DB_PATH)
+    conn = db.connect(DB_PATH, readonly=True)
     try:
         libs = db.libraries_in_bounds(conn, swLat, swLng, neLat, neLng)
     finally:
@@ -79,11 +84,11 @@ def _gather(futures: dict) -> dict:
 
 @app.post("/api/exist")
 def exist(req: ExistReq):
-    conn = db.connect(DB_PATH)
+    conn = db.connect(DB_PATH, readonly=True)
     try:
         cached, misses = {}, []
         for code in req.libCodes:
-            status = db.cache_get(conn, code, req.isbn13)
+            status = db.cache_get(code, req.isbn13)
             if status:
                 cached[code] = status
             else:
@@ -104,7 +109,7 @@ def exist(req: ExistReq):
         resolved |= _gather({code: pool.submit(naru.book_status, code, req.isbn13) for code in to_check})
 
         for code, status in resolved.items():
-            db.cache_put(conn, code, req.isbn13, status)
+            db.cache_put(code, req.isbn13, status)
         if not resolved:
             raise HTTPException(503, RETRY)
         return cached | resolved
@@ -119,4 +124,5 @@ class NoCacheStatic(StaticFiles):
         return response
 
 
-app.mount("/", NoCacheStatic(directory=ROOT / "web", html=True), name="web")
+# Vercel에서는 web/을 CDN이 서빙하고 이 마운트는 쓰이지 않는다 (함수 번들에 web/이 없어도 되게 check_dir=False)
+app.mount("/", NoCacheStatic(directory=ROOT / "web", html=True, check_dir=False), name="web")

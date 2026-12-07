@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from server import app as app_mod
+from server import db
 from server import naru
 from server.build_db import build
 from server.db import connect
@@ -32,6 +33,7 @@ def client(tmp_path, monkeypatch):
     conn.close()
     monkeypatch.setattr(app_mod, "DB_PATH", path)
     app_mod.holders_cache.clear()
+    db.exist_cache.clear()
     return TestClient(app_mod.app)
 
 
@@ -83,3 +85,8 @@ def test_exist_all_fail_503(client, monkeypatch):
 def test_exist_rejects_too_many(client):
     r = client.post("/api/exist", json={"isbn13": "9780000000001", "libCodes": [str(i) for i in range(201)]})
     assert r.status_code == 422
+
+
+def test_config_returns_kakao_key(client, monkeypatch):
+    monkeypatch.setenv("KAKAO_JS_KEY", "abc")
+    assert client.get("/api/config").json() == {"kakaoKey": "abc"}

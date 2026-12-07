@@ -1,6 +1,7 @@
 import pytest
 
 from server.build_db import build
+from server import db
 from server.db import cache_get, cache_put, connect, libraries_in_bounds, region_code, regions_of
 
 
@@ -39,7 +40,15 @@ def test_libraries_in_bounds(conn):
     assert regions_of(conn, ["in", "out", "nope"]) == {"in": "11", "out": "21"}
 
 
-def test_cache_expires(conn):
-    cache_put(conn, "1", "9780000000001", "O", now=1000)
-    assert cache_get(conn, "1", "9780000000001", now=1000 + 3599) == "O"
-    assert cache_get(conn, "1", "9780000000001", now=1000 + 3601) is None
+def test_cache_expires():
+    db.exist_cache.clear()
+    cache_put("1", "9780000000001", "O", now=1000)
+    assert cache_get("1", "9780000000001", now=1000 + 3599) == "O"
+    assert cache_get("1", "9780000000001", now=1000 + 3601) is None
+
+
+def test_readonly_connect_reads_built_db(tmp_path):
+    path = tmp_path / "libs.db"
+    build(connect(path), [lib("1", 37.5, 127.0)])
+    ro = connect(path, readonly=True)
+    assert [l["libCode"] for l in libraries_in_bounds(ro, 37, 126, 38, 128)] == ["1"]
