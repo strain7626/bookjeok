@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+holidays
+pytest
+httpx
