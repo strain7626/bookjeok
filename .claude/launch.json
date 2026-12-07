@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "web",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-c", "import http.server as s\nclass H(s.SimpleHTTPRequestHandler):\n    def end_headers(self):\n        self.send_header('Cache-Control', 'no-cache')\n        super().end_headers()\ns.ThreadingHTTPServer(('', 8000), lambda *a: H(*a, directory='web')).serve_forever()"],
+      "runtimeExecutable": ".venv/Scripts/python",
+      "runtimeArgs": ["-m", "uvicorn", "server.app:app", "--port", "8000"],
       "port": 8000
     }
   ]
