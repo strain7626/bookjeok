@@ -31,7 +31,8 @@ def connect(path=DB_PATH, readonly: bool = False) -> sqlite3.Connection:
     conn.executescript("""
         CREATE TABLE IF NOT EXISTS libraries (
           lib_code TEXT PRIMARY KEY, name TEXT, address TEXT, region TEXT, lat REAL, lng REAL,
-          homepage TEXT, closed_raw TEXT, closed_rules TEXT);
+          homepage TEXT, closed_raw TEXT, closed_rules TEXT,
+          tel TEXT, operating_time TEXT, book_count INTEGER);
         CREATE INDEX IF NOT EXISTS libraries_pos ON libraries(lat, lng);
     """)
     return conn
@@ -41,7 +42,9 @@ def libraries_in_bounds(conn, sw_lat, sw_lng, ne_lat, ne_lng) -> list[dict]:
     rows = conn.execute(
         "SELECT * FROM libraries WHERE lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?", (sw_lat, ne_lat, sw_lng, ne_lng))
     return [{"libCode": r["lib_code"], "name": r["name"], "lat": r["lat"], "lng": r["lng"],
-             "homepage": r["homepage"], "closedRules": json.loads(r["closed_rules"])} for r in rows]
+             "homepage": r["homepage"], "closedRules": json.loads(r["closed_rules"]), "address": r["address"],
+             "tel": r["tel"], "operatingTime": r["operating_time"], "bookCount": r["book_count"],
+             "closedText": r["closed_raw"]} for r in rows]
 
 
 def regions_of(conn, lib_codes: list[str]) -> dict[str, str]:

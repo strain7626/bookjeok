@@ -7,7 +7,8 @@ from server.db import cache_get, cache_put, connect, libraries_in_bounds, region
 
 def lib(code, lat, lng, address="서울특별시 중구 세종대로 110", closed="매주 월요일"):
     return {"libCode": code, "libName": f"도서관{code}", "address": address, "latitude": str(lat),
-            "longitude": str(lng), "homepage": "https://lib.example.kr", "closed": closed}
+            "longitude": str(lng), "homepage": "https://lib.example.kr", "closed": closed,
+            "tel": "02-120", "operatingTime": "09:00~18:00", "BookCount": "59787"}
 
 
 @pytest.fixture
@@ -27,6 +28,11 @@ def test_region_code(address, code):
     assert region_code(address) == code
 
 
+def test_missing_book_count_is_none(conn):
+    build(conn, [{**lib("1", 37.5, 127.0), "BookCount": ""}])
+    assert libraries_in_bounds(conn, 37, 126, 38, 128)[0]["bookCount"] is None
+
+
 def test_build_skips_missing_coords(conn):
     assert build(conn, [lib("1", 37.5, 127.0), lib("2", "", ""), lib("3", 0, 0)]) == 1
 
@@ -37,6 +43,8 @@ def test_libraries_in_bounds(conn):
     assert [l["libCode"] for l in found] == ["in"]
     assert found[0]["closedRules"]["weekdays"] == [0]
     assert found[0]["homepage"] == "https://lib.example.kr"
+    assert (found[0]["address"], found[0]["tel"], found[0]["operatingTime"], found[0]["bookCount"],
+            found[0]["closedText"]) == ("서울특별시 중구 세종대로 110", "02-120", "09:00~18:00", 59787, "매주 월요일")
     assert regions_of(conn, ["in", "out", "nope"]) == {"in": "11", "out": "21"}
 
 

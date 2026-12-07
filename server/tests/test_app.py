@@ -56,6 +56,8 @@ def test_libraries_closed_today(client):
     assert set(libs) == {"1", "2", "3"}
     assert libs["2"]["closedToday"] is True and libs["3"]["closedToday"] is False
     assert libs["1"]["homepage"] == "https://a.kr" and libs["1"]["name"] == "서울1"
+    assert libs["1"]["closedText"] == "법정공휴일" and libs["1"]["address"] == "서울특별시 중구"
+    assert {"tel", "operatingTime", "bookCount"} <= set(libs["1"])
 
 
 def test_exist_uses_holders_and_cache(client, monkeypatch):

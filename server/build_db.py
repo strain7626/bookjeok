@@ -15,6 +15,13 @@ def _num(v) -> float:
         return 0.0
 
 
+def _int(v) -> int | None:
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
 def build(conn, libs: list[dict]) -> int:
     rows = []
     for lib in libs:
@@ -22,8 +29,10 @@ def build(conn, libs: list[dict]) -> int:
         if not lat or not lng:
             continue
         rows.append((lib["libCode"], lib.get("libName", ""), lib.get("address", ""), region_code(lib.get("address", "")),
-                     lat, lng, lib.get("homepage", ""), lib.get("closed", ""), json.dumps(parse_closed(lib.get("closed")))))
-    conn.executemany("INSERT OR REPLACE INTO libraries VALUES (?,?,?,?,?,?,?,?,?)", rows)
+                     lat, lng, lib.get("homepage", ""), lib.get("closed", ""), json.dumps(parse_closed(lib.get("closed"))),
+                     lib.get("tel", ""), lib.get("operatingTime", ""), _int(lib.get("BookCount"))))
+    conn.executemany("INSERT OR REPLACE INTO libraries (lib_code, name, address, region, lat, lng, homepage, closed_raw,"
+                     " closed_rules, tel, operating_time, book_count) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
     conn.commit()
     return len(rows)
 

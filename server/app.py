@@ -55,7 +55,8 @@ def libraries(swLat: float, swLng: float, neLat: float, neLng: float):
     finally:
         conn.close()
     return [{"libCode": l["libCode"], "name": l["name"], "lat": l["lat"], "lng": l["lng"],
-             "homepage": l["homepage"], "closedToday": is_closed(l["closedRules"], today)} for l in libs]
+             "homepage": l["homepage"], "closedToday": is_closed(l["closedRules"], today),
+             **{k: l[k] for k in ("address", "tel", "operatingTime", "bookCount", "closedText")}} for l in libs]
 
 
 class ExistReq(BaseModel):
